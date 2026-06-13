@@ -204,60 +204,50 @@
 \end{frame}
 
 \begin{frame}{典型单元测试：代码级全向量 XSS 安全清洗}
-	我们在单元测试阶段重点验证了\textbf{全局 XSS 过滤器}对多入口恶意注入的纵深防御能力：
+	我们在单元测试阶段重点验证了\textbf{全局 XSS 过滤器}对 Multipart 文件上传、JSON 请求体及搜索框三大入口恶意注入的纵深防御能力：
 
-	\begin{table}
-	    \centering
-	    \caption{代码级 XSS 清洗防御用例举证}
-	    \setlength{\tabcolsep}{3pt}
-	    \footnotesize
-	    \begin{tabular}{clll}
-	        \toprule
-	        \textbf{编号} & \textbf{测试函数 (所属 Controller)} & \textbf{攻击向量} & \textbf{防御结果} \\
-	        \midrule
-	        A17 & \texttt{multipartRequestStrings-} & \texttt{<script>alert(1)} & 清洗为空，code=200 \\
-	            & \texttt{AreSanitized...} & \texttt{</script>} (Multipart) & \\
-	            & {\tiny (ResourceController)} & & \\
-	        \midrule
-	        A25 & \texttt{jsonRequestStrings-} & \texttt{<img src=x} & 转义为 \texttt{\&lt;img...\&gt;}，\\
-	            & \texttt{AreSanitized...} & \texttt{onerror=alert(1)>} (JSON) & code=200，堵死漏洞 \\
-	            & {\tiny (UserController)} & & \\
-	        \midrule
-	        A30 & \texttt{fallbackHighlightEscapes-} & 搜索框注入 HTML 标签， & 先转义后高亮， \\
-	            & \texttt{StoredHtmlBefore...} & 同时匹配高亮关键词 & code=200, 堵死 XSS \\
-	            & {\tiny (SearchController)} & & \\
-	        \bottomrule
-	    \end{tabular}
-	\end{table}
+	\begin{block}{A17 — ResourceController：Multipart 文件上传二进制资源 XSS 清洗}
+		\footnotesize
+		\begin{itemize}
+			\item \textbf{测试函数}：\texttt{multipartRequestStringsAreSanitized-}\\\texttt{BeforeControllerUse(ResourceController)}
+			\item \textbf{攻击注入}：模拟用户上传二进制资源，向标题字段注入 \texttt{title="安全资料<script>} \texttt{alert(1)</script>"}，向摘要字段注入 \texttt{summary=}\texttt{"<img src=x onerror=alert(1)>中文摘要"}
+			\item \textbf{断言结果}：返回状态码 code=200，后端全局过滤器在 Controller 方法执行前即完成 XSS 清洗，实际解析为 \texttt{data.title="安全资料"}，\texttt{data.summary="中文摘要"}，恶意标签体被彻底剥离
+		\end{itemize}
+	\end{block}
+
+	\begin{block}{A25 \& A30 — UserController / SearchController：JSON 请求体与搜索框合围防御}
+		\footnotesize
+		\begin{itemize}
+			\item \textbf{A25 (UserController)}：\texttt{jsonRequestStringsAreSanitized-}\\\texttt{BeforeControllerUse} 测试中，个人资料更新时 JSON 请求体的 \texttt{nickname} 字段携带 \texttt{<img src=x} \texttt{onerror=alert(1)>} 恶意标签，后端在 Controller 接收前自动剔除 HTML 实体，成功提取安全字符
+			\item \textbf{A30 (SearchController)}：\texttt{fallbackHighlightEscapesStored-}\\\texttt{HtmlBeforeAddingHighlightMarkup} 测试中，全局搜索框注入 HTML 标签触发高亮；核心引擎在包裹高亮标签前，先将存储的 HTML 严格转义为 \texttt{\&lt;img...\&gt;} 实体，仅对匹配的关键词进行 \texttt{<highlight>} 标签包裹，彻底堵死反射型 XSS 漏洞
+		\end{itemize}
+	\end{block}
 
 	\begin{block}{纵深防御结论}
-		三条攻击路径（Multipart 文件 / JSON 请求体 / 搜索框 Query Param）均被全局过滤器拦截清洗，后端在 Controller 接收前即完成 HTML 实体转义，\textbf{彻底堵死反射型 XSS 漏洞}。
+		三条攻击路径均被全局过滤器拦截清洗，后端在 Controller 接收前即完成 HTML 实体转义，\textbf{彻底堵死反射型 XSS 漏洞}。
 	\end{block}
 \end{frame}
 
 \begin{frame}{系统集成测试：复杂状态机流转与断点续传容错}
-	对应需求书 UC-09（文件上传），我们设计了极端网络条件下的分块断点续传集成测试：
+	对应需求书 UC-09（文件上传），我们设计了极端网络条件下的分块断点续传集成测试，验证系统在分片乱序、网络抖动等异常场景下的状态机一致性与数据完整性：
 
 	\begin{block}{用例 G07：资源分块上传断点续传与最终一致性验证}
-	    \begin{center}
-	    \footnotesize
-	    \begin{tabular}{p{0.18\textwidth}p{0.75\textwidth}}
-	        \textbf{测试目的} & 验证分块上传在乱序到达、网络中断恢复后的数据完整性 \\
-	                        & 与临时资源自动清理 \\
-	        \textbf{Step 1} & \texttt{POST /chunk/init} — 初始化：fileSize=10, chunkSize=5 \\
-	        \textbf{Step 2} & 故障注入：先上传 chunk1（乱序），查询进度确认 \\
-	                       & \texttt{uploadedChunks=[1]} \\
-	        \textbf{Step 3} & 断点续传：网络恢复后上传 chunk0，服务端按索引重排 \\
-	        \textbf{Step 4} & \texttt{POST /chunk/complete} — 合并分片并校验完整性 \\
-	        \textbf{预期结果} & code=200, complete=true, 合并内容 = \texttt{"HelloWorld"}, \\
-	                        & Session 临时目录已自动清理，无残留文件 \\
-	    \end{tabular}
-	    \end{center}
+		\footnotesize
+		\begin{itemize}
+			\item \textbf{Step 1 — 初始化大文件切片 Session}：\\
+				发送 \texttt{POST /api/resources/chunk-uploads}，传入业务参数 \texttt{fileSize=10, chunkSize=5}，服务端创建分块上传会话并返回 Session 标识
+			\item \textbf{Step 2 — 故障注入（乱序到达）}：\\
+				故意不传 chunk0，先乱序上传 chunk1；随后执行进度查询请求，断言返回状态码 code=200，且结果中明确标识已接收集合 \texttt{uploadedChunks=[1]}
+			\item \textbf{Step 3 — 断点续传与合并}：\\
+				模拟网络恢复后，续传缺失的 chunk0，服务端按索引自动重排分片顺序；最终触发 \texttt{POST .../complete} 合并指令，服务端执行分片拼接与完整性校验
+			\item \textbf{Step 4 — 最终断言}：\\
+				断言合并后文件内容与本地原始字符串 \texttt{"HelloWorld"} 逐字节完全一致，且暂存目录被全自动底层异步线程清理，实现无残留、零脏数据的最终一致性
+		\end{itemize}
 	\end{block}
 
 	\begin{block}{鲁棒性验证结论}
-	    \centering
-	    系统在分片乱序、网络抖动等极端场景下保持状态机一致，\\ 合并结果与预期完全匹配，\textbf{断点续传机制通过严格验收}。
+		\centering
+		系统在分片乱序、网络抖动等极端场景下保持状态机一致，\\ 合并结果与预期完全匹配，\textbf{断点续传机制通过严格验收}。
 	\end{block}
 \end{frame}
 
