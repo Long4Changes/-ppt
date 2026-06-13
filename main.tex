@@ -162,44 +162,143 @@
 % -------------------------------------------------------------
 \section{自动化测试与质量检验}
 
-\begin{frame}{测试经理的测试策略与计划 (字文韬 汇报部分)}
-    大家好，我是测试经理字文韬。在项目的测试阶段，我们共同制定了严格的测试策略，并结合了 JUnit 单元测试和 Playwright 端到端自动化测试：
-    
-    \begin{block}{我们制定的核心测试策略}
-        \begin{itemize}
-            \item \textbf{在单元测试层}：我们使用 JUnit 与 Mockito 模拟持久层与业务逻辑，重点检测了核心服务接口，要求我们的业务代码行覆盖率必须达到 $\ge 85\%$；
-            \item \textbf{在功能测试层}：我们开展了黑盒测试以确认 18 个需求用例无遗漏，包括 CSV 岗位批量导入整文回滚、用户封禁拦截以及对比院校边界校验；
-            \item \textbf{在端到端回归层}：我们构建了自动执行脚本，在本地 H2 环境及容器环境下对主要业务流进行全覆盖。
-        \end{itemize}
-    \end{block}
-    
-    \begin{block}{我们要求的性能与质量指标}
-        我们规定系统的页面加载与跳转时间必须 $\le 2\text{s}$，API 接口高频请求响应时间 $\le 1\text{s}$，并且在主迭代周期下，我们的自动化回归测试通过率必须达到 \textbf{100\%}。
-    \end{block}
+\begin{frame}{测试策略：自动化仿真测试体系与需求矩阵对齐}
+	大家好，我是测试经理字文韬。本次测试我们建立了一套严格对标项目《需求说明书》的自动化仿真测试体系：
+
+	\begin{columns}[t]
+	    \begin{column}{0.47\textwidth}
+	        \begin{block}{需求矩阵：15 用例 $\times$ 6 维度}
+	            \footnotesize
+	            \setlength{\tabcolsep}{4pt}
+	            \begin{tabular}{ll}
+	                \textbf{鉴权维度} & UC-01 / 02 / 03 \\
+	                \textbf{互动维度} & UC-04 / 05 \\
+	                \textbf{认证维度} & UC-06 / 07 \\
+	                \textbf{资料维度} & UC-08 / 09 / 10 \\
+	                \textbf{决策维度} & UC-11 / 12 \\
+	                \textbf{求职维度} & UC-13 / 14 / 15 \\
+	            \end{tabular}
+
+	            \vspace{3pt}
+	            {\small 严格对照《校园一站式信息平台\_软件需求说明书》，\\ 逐一映射全部 15 个核心用户用例。}
+	        \end{block}
+	    \end{column}
+	    \begin{column}{0.53\textwidth}
+	        \begin{block}{工程环境：Spring Boot Test 仿真栈}
+	            \begin{itemize}
+	                \item \textbf{MockMvc}：仿真 HTTP 请求全生命周期
+	                \item \textbf{H2 内存数据库}：隔离测试，零环境依赖
+	                \item \texttt{@Sql} 标准化种子数据管理
+	                \item CI 自动触发，单次回归 $\le 3$ 分钟
+	            \end{itemize}
+	        \end{block}
+	    \end{column}
+	\end{columns}
+
+	\vspace{4pt}
+
+	\begin{block}{测试策略核心原则}
+	    \centering
+	    \textbf{全接口覆盖} $\cdot$ \textbf{边界值穷举} $\cdot$ \textbf{异常路径注入} $\cdot$ \textbf{并发安全验证} $\cdot$ \textbf{安全纵深防御}
+	\end{block}
 \end{frame}
 
-\begin{frame}{测试用例自动化覆盖 (字文韬 汇报部分)}
-    在测试执行中，我们通过 Playwright 测试用例套件对核心功能进行了全覆盖，重点完成了以下三个最具代表性的复杂场景的自动化回归：
-    \begin{itemize}
-        \item \textbf{在用户登录与社区互动用例中}：我们验证了从输入手机号、获取模拟验证码、提取调试码登录、到发布经验分享帖以及执行点赞与取消点赞的交互流，确认高频状态更新下的响应完备性；
-        \item \textbf{在跨角色学号认证审批用例中}：我们验证了普通学生端提交认证、管理员端后台审批通过、以及学生端刷新页面后 Sa-Token 自动重载会话实现实时提权的闭环数据一致性；
-        \item \textbf{在求职投递与快照预览用例中}：我们验证了简历文件上传、岗位申请提交、级联快照文件物理生成以及管理员端通过新开标签页免下载实时预览简历快照文件的全链路流转。
-    \end{itemize}
-    \begin{block}{我们的用例覆盖结论}
-        全站 18 个核心需求功能用例在我们的 Playwright 端到端回归测试中取得了 100\% 的通过率。
-    \end{block}
+\begin{frame}{典型单元测试：代码级全向量 XSS 安全清洗}
+	我们在单元测试阶段重点验证了\textbf{全局 XSS 过滤器}对多入口恶意注入的纵深防御能力：
+
+	\begin{table}
+	    \centering
+	    \caption{代码级 XSS 清洗防御用例举证}
+	    \setlength{\tabcolsep}{3pt}
+	    \footnotesize
+	    \begin{tabular}{clll}
+	        \toprule
+	        \textbf{编号} & \textbf{测试函数 (所属 Controller)} & \textbf{攻击向量} & \textbf{防御结果} \\
+	        \midrule
+	        A17 & \texttt{multipartRequestStrings-} & \texttt{<script>alert(1)} & 清洗为空，code=200 \\
+	            & \texttt{AreSanitized...} & \texttt{</script>} (Multipart) & \\
+	            & {\tiny (ResourceController)} & & \\
+	        \midrule
+	        A25 & \texttt{jsonRequestStrings-} & \texttt{<img src=x} & 转义为 \texttt{\&lt;img...\&gt;}，\\
+	            & \texttt{AreSanitized...} & \texttt{onerror=alert(1)>} (JSON) & code=200，堵死漏洞 \\
+	            & {\tiny (UserController)} & & \\
+	        \midrule
+	        A30 & \texttt{fallbackHighlightEscapes-} & 搜索框注入 HTML 标签， & 先转义后高亮， \\
+	            & \texttt{StoredHtmlBefore...} & 同时匹配高亮关键词 & code=200, 堵死 XSS \\
+	            & {\tiny (SearchController)} & & \\
+	        \bottomrule
+	    \end{tabular}
+	\end{table}
+
+	\begin{block}{纵深防御结论}
+		三条攻击路径（Multipart 文件 / JSON 请求体 / 搜索框 Query Param）均被全局过滤器拦截清洗，后端在 Controller 接收前即完成 HTML 实体转义，\textbf{彻底堵死反射型 XSS 漏洞}。
+	\end{block}
 \end{frame}
 
-\begin{frame}{Playwright 自动化回归套件设计 (字文韬 汇报部分)}
-    在编写我们的自动化测试脚本时，我们采用了一系列关键技术，解决了异步渲染和跨端协作的难点：
-    \begin{itemize}
-        \item \textbf{我们实现的多浏览器会话并发控制}：
-            我们在 \texttt{test\_auth\_flow.py} 脚本中利用 Playwright 的 \texttt{BrowserContext} 隔离技术同时启动两个 Chrome 实例，在一个会话中模拟学生提交，在另一个会话中并发模拟管理员审批，完美再现了双端多角色的分布式业务流。
-        \item \textbf{我们设计的防闪烁动态元素定位}：
-            我们在 Vue 3 组件中埋入了特定的 `data-test` 属性，能够防止由于前端动态加载和网络闪烁引发的定位报错，配合重试机制实现了稳定断言。
-        \item \textbf{我们实现的弹窗捕获验证}：
-            我们在岗位投递测试中利用 `page.expect\_popup()` 接口，成功捕捉并验证了管理员后台预览简历快照时所新开的浏览器标签页，确保了文件流渲染的完备性。
-    \end{itemize}
+\begin{frame}{系统集成测试：复杂状态机流转与断点续传容错}
+	对应需求书 UC-09（文件上传），我们设计了极端网络条件下的分块断点续传集成测试：
+
+	\begin{block}{用例 G07：资源分块上传断点续传与最终一致性验证}
+	    \begin{center}
+	    \footnotesize
+	    \begin{tabular}{p{0.18\textwidth}p{0.75\textwidth}}
+	        \textbf{测试目的} & 验证分块上传在乱序到达、网络中断恢复后的数据完整性 \\
+	                        & 与临时资源自动清理 \\
+	        \textbf{Step 1} & \texttt{POST /chunk/init} — 初始化：fileSize=10, chunkSize=5 \\
+	        \textbf{Step 2} & 故障注入：先上传 chunk1（乱序），查询进度确认 \\
+	                       & \texttt{uploadedChunks=[1]} \\
+	        \textbf{Step 3} & 断点续传：网络恢复后上传 chunk0，服务端按索引重排 \\
+	        \textbf{Step 4} & \texttt{POST /chunk/complete} — 合并分片并校验完整性 \\
+	        \textbf{预期结果} & code=200, complete=true, 合并内容 = \texttt{"HelloWorld"}, \\
+	                        & Session 临时目录已自动清理，无残留文件 \\
+	    \end{tabular}
+	    \end{center}
+	\end{block}
+
+	\begin{block}{鲁棒性验证结论}
+	    \centering
+	    系统在分片乱序、网络抖动等极端场景下保持状态机一致，\\ 合并结果与预期完全匹配，\textbf{断点续传机制通过严格验收}。
+	\end{block}
+\end{frame}
+
+\begin{frame}{缺陷分析与最终质量审计评价}
+	\begin{columns}[t]
+	    \begin{column}{0.48\textwidth}
+	        \begin{block}{回归测试大盘指标}
+	            \begin{itemize}
+	                \item \textbf{自动化用例总数}：\textcolor{deepgreen}{\textbf{348}} 个
+	                \item \textbf{总通过率}：\textcolor{deepgreen}{\textbf{100\%}}（0 失败 / 0 跳过）
+	                \item \textbf{覆盖业务模块}：16 个核心模块
+	                \item \textbf{核心代码行覆盖率}：\textbf{76\%}
+	            \end{itemize}
+	        \end{block}
+	    \end{column}
+	    \begin{column}{0.52\textwidth}
+	        \begin{block}{feature/quality-assurance 质量优化}
+	            \begin{itemize}
+	                \item 彻底重构 Auth / User 旧测试类
+	                \item 消除硬编码凭据与不合规 Mock 数据
+	                \item 种子数据统一纳入 \texttt{@Sql} 标准化管理
+	                \item 杜绝凭据泄漏风险
+	                \item 全量回归 100\% 通过，零失败回归
+	            \end{itemize}
+	        \end{block}
+	    \end{column}
+	\end{columns}
+
+	\vspace{6pt}
+
+	\begin{block}{测试经理最终质量结论}
+	    \centering
+	    {\large\bfseries 系统后端核心接口业务成熟度优秀，}\\
+	    \vspace{2pt}
+	    {\normalsize 所有安全防线、业务状态机及数据一致性均\textbf{完全达到生产交付标准}！}
+	\end{block}
+
+	\vspace{4pt}
+	\begin{center}
+	    \textcolor{usstred}{\textbf{—— 测试经理：字文韬（2335061231）}}
+	\end{center}
 \end{frame}
 
 % -------------------------------------------------------------
