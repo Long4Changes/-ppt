@@ -1,11 +1,9 @@
-\documentclass[10pt,hyperref={colorlinks,citecolor=blue,urlcolor=peking_blue,linkcolor=}]{beamer}
-\usepackage{PekingU}
+\documentclass[10pt,hyperref={colorlinks,citecolor=blue,urlcolor=usst_blue,linkcolor=}]{beamer}
+\usepackage{USST}
 \usefonttheme{serif}
-\usepackage{lipsum}
-%\usepackage[scheme = plain]{ctex}
+\usepackage{ctex} % 启用中文支持
 \usepackage{hyperref}
-\usepackage{charter} % Nicer fonts
-% other packages
+\usepackage{charter}
 \usepackage{latexsym,amsmath,xcolor,multicol,booktabs,calligra}
 \usepackage{amssymb}
 \usepackage{graphicx}
@@ -16,36 +14,27 @@
 \usepackage{ragged2e}
 \usepackage{parskip}
 
-\apptocmd{\frame}{}{\justifying}{} % Allow optional arguments after frame.
+\apptocmd{\frame}{}{\justifying}{}
 
 \newcommand{\theHalgorithm}{\arabic{algorithm}}
-\theoremstyle{plain}
-\newtheorem{axiom}{Axiom}
-\newtheorem{claim}[axiom]{Claim}
-\newtheorem{assumption}{Assumption}
-\newtheorem{remark}{Remark}
-\newtheorem{proposition}{Proposition}
-\setbeamertemplate{theorems}[numbered] 
 
+% 首页标题与汇报信息
+\author[梁晨 \& 字文韬]{报告人：梁晨（质量经理）、字文韬（测试经理）\\ 小组成员：金志伟（项目经理）、葛亿豪（计划经理）、谯建超（开发经理）}
+\title{《软件协同设计》课程项目总体汇报}
+\subtitle{一站式成长平台 (One-Stop Future) 质量审计与自动化测试报告}
+\institute{光电信息与计算机工程学院 \\ 上海理工大学}
+\date{2026年6月13日}
 
-% change for your title page information
-\author[Pei Feng Tong]{Pei Feng Tong}
-\title{Peking University Beamer Template}
-\subtitle{lightweight designed}
-\institute{Guanghua School of Management, Peking University}
-\date{
-2024/01/15}
-
-\newif\ifplacelogo % create a new conditional
-\placelogotrue % set it to true
+\newif\ifplacelogo 
+\placelogotrue 
 \logo{
 \ifplacelogo
-\includegraphics[width=2cm]{../Figures/PKU-China-logo.png}
+\includegraphics[width=2cm]{Figures/usst.jpg}
 \fi
 }
-% official colors match with the PKU red
-\def\cmd#1{\texttt{\color{red}\footnotesize $\backslash$#1}}
-\def\env#1{\texttt{\color{blue}\footnotesize #1}}
+
+\def\cmd#1{\texttt{\color{usstred}\footnotesize $\backslash$#1}}
+\def\env#1{\texttt{\color{usst_blue}\footnotesize #1}}
 \definecolor{deepblue}{rgb}{0,0,0.5}
 \definecolor{deepred}{rgb}{0.6,0,0}
 \definecolor{deepgreen}{rgb}{0,0.5,0}
@@ -56,146 +45,245 @@
 \setbeamertemplate{logo}{}
 \begin{frame}
     \titlepage
-    \begin{figure}[htpb]
-        \begin{center}
-            \includegraphics[width=0.2\linewidth]{Figures/PKUlogo.png}
-        \end{center}
-    \end{figure}
+    \vspace{-0.9cm}
+    \begin{center}
+        \includegraphics[width=0.2\linewidth]{Figures/usst.jpg}
+    \end{center}
 \end{frame}
 }
 
 \placelogofalse
 
-\section{Introduction}
-
-\begin{frame}{How to cite in your introduction?}
-\lipsum[1][1-3]
-
-\begin{enumerate}
-    \item \lipsum[1][1-2] \citep{langley00}
-    \item \citet {mitchell80} \lipsum[1][3-4] 
-    \item \lipsum[1][5-6] \citep{kearns89}
-\end{enumerate}
-
-important contents are \textcolor{red}{\bf bold red} \citep{MachineLearningI}. 
-\lipsum[1][1-4]
+% -------------------------------------------------------------
+\begin{frame}{目录}
+    \tableofcontents[hideallsubsections]
 \end{frame}
 
-\begin{frame}{Wrapping text around figures}
-    \begin{wrapfigure}{r}{0.4\textwidth}
-      \begin{center}
-        \includegraphics[width=0.4\textwidth]{Figures/fig1.png}
-      \end{center}
-      \caption{\lipsum[1][1-1]}
-    \end{wrapfigure}
-    
-    \lipsum[1][1-4]
+% -------------------------------------------------------------
+\section{项目背景与协同定位}
 
-    \lipsum[1][5-10]
-
-    \lipsum[2][1-3]
-\end{frame}
-
-\begin{frame}{Mathematical expressions}
-    \lipsum[3][1-5]
-
-    \lipsum[4][1-3]
-    \begin{equation}\label{eq:1}
-        \bm Y = \bm G \bm X + \bm E,
-    \end{equation}
-    where 
+\begin{frame}{项目背景与痛点分析}
+    在当前的高校环境中，我们发现大学毕业生正面临着前所未有的多元化抉择路径与以下三大痛点：
     \begin{itemize}
-        \item $\bm G\in \mathbb{R}^{N\times SO}$ is a known gain matrix, 
-        \item $\bm E$ is the IID Gaussian error with $e_{ij}\sim\mathcal{N}(0,\sigma^2)$, 
-        \item \lipsum[2][1]
+        \item \textbf{在就业求职方面}：我们注意到春招与秋招的时间线错综复杂，网上简历模板良莠不齐，同学们在投递岗位后往往缺乏系统跟进与记录；
+        \item \textbf{在学校考研方面}：我们发现各高校的招考名额、专业课真题以及复试线高度分散，信息壁垒导致同学们复习方向极易产生偏差；
+        \item \textbf{在出国留学方面}：我们看到世界名校的申请条件和语言要求各异，学长学姐的成功案例散落于各大论坛，很难实现集中参考。
     \end{itemize}
-\end{frame}
-
-\section{Motivations}
-
-\begin{frame}{Add block in text}
-\lipsum[3][1-3]
-
-\lipsum[3][1-2]
-
-\lipsum[3][1-4]
-
-\begin{block}{What is Few-Shot Learning?}
-    \lipsum[3][1-4]
-\end{block}
-\end{frame}
-
-\section{Methods}
-
-\begin{frame}{Definition, Proposition and Theorem}
-
-\begin{definition}[some explanations]
-\lipsum[3][1-4]
-\end{definition}
-
-\begin{proposition}\label{prop:1}
-\lipsum[3][5-8]
-\end{proposition}
-
-\begin{theorem}\label{theorem:generalization bound}
-\lipsum[3][9-12]
-\end{theorem}
     
+    \begin{block}{我们平台的协同定位}
+        针对以上问题，我们设计开发了 \textbf{One-Stop Future} 平台。我们旨在通过信息聚合、经验共享、资料共享、决策辅助以及数据可视化，打破这三大路径上的信息壁垒，帮助同学们规避信息差，做出最适合自己的科学决策。
+    \end{block}
 \end{frame}
 
-\section{Simulation}
-
-\begin{frame}{Tables}
+\begin{frame}{团队建立与协同分工 (TSP 实践)}
+    为了保证我们项目的高质量交付，我们团队在开发中严格遵循了 \textbf{Team Software Process (TSP)} 协同开发框架，并划分了五个核心经理角色：
+    
     \begin{table}
-        \caption{Units for Magnetic Properties}
-        \label{table}
-        \setlength{\tabcolsep}{3pt}
-        \begin{tabular}{p{40pt}p{100pt}p{140pt}}
-        \hline
-        Symbol& 
-        Quantity& 
-        Conversion from Gaussian and \par CGS EMU to SI $^{\mathrm{a}}$ \\
-        \hline
-        $\Phi $& 
-        magnetic flux& 
-        1 Mx $\to  10^{-8}$ Wb $= 10^{-8}$ V$\cdot $s \\
-        $B$& 
-        magnetic flux density, \par magnetic induction& 
-        1 G $\to  10^{-4}$ T $= 10^{-4}$ Wb/m$^{2}$ \\
-        $H$& 
-        magnetic field strength& 
-        1 Oe $\to  10^{3}/(4\pi )$ A/m \\
-        $m$& 
-        magnetic moment& 
-        1 erg/G $=$ 1 emu \par $\to 10^{-3}$ A$\cdot $m$^{2} = 10^{-3}$ J/T \\
-        $M$& 
-        magnetization& 
-        1 erg/(G$\cdot $cm$^{3}) =$ 1 emu/cm$^{3}$ \par $\to 10^{3}$ A/m \\
-        4$\pi M$& 
-        magnetization& 
-        1 G $\to  10^{3}/(4\pi )$ A/m \\
-        $\sigma $& 
-        specific magnetization& 
-        1 erg/(G$\cdot $g) $=$ 1 emu/g $\to $ 1 A$\cdot $m$^{2}$/kg \\
-        \hline
-        \multicolumn{3}{p{280pt}}{Vertical lines are optional in tables. Statements that serve as captions for 
-        the entire table do not need footnote letters. }
+        \centering
+        \caption{我们小组的项目角色与协同分工表}
+        \setlength{\tabcolsep}{5pt}
+        \footnotesize
+        \begin{tabular}{lcp{6.5cm}}
+            \toprule
+            角色 & 负责人 & 核心职责描述 \\
+            \midrule
+            \textbf{项目经理} & 金志伟 & 我们由项目经理主导定义用户需求，主导并编写软件需求说明书（SRS）。 \\
+            \textbf{计划经理} & 葛亿豪 & 我们由计划经理制定详细的项目迭代计划，并在每周例会上跟踪维护进度数据。 \\
+            \textbf{开发经理} & 谯建超 & 我们由开发经理主导总体设计与详细设计，搭建整个系统的开发工具链与运行平台。 \\
+            \textbf{测试经理} & 字文韬 & \textbf{我们由测试经理制定团队测试用例，开发端到端自动化测试脚本并产出报告。} \\
+            \textbf{质量经理} & 梁晨 & \textbf{我们由质量经理制定团队质量目标，跟踪处理系统缺陷并主导过程审计。} \\
+            \bottomrule
         \end{tabular}
-        \label{tab1}
     \end{table}
 \end{frame}
 
+% -------------------------------------------------------------
+\section{系统需求与系统设计}
 
-\begin{frame}{References}%[allowframebreaks] if too many references
-    \renewcommand*{\bibfont}{\footnotesize}
-    \bibliography{ref}
-    \bibliographystyle{apalike}
-    % \tiny\bibliographystyle{alpha}
+\begin{frame}{产品功能需求分析 (细化到具体用例与模块)}
+    基于《软件需求说明书》，我们围绕学生的三大出路构建了完整的核心业务功能模块：
+    
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{我们实现的三大核心成长路径}
+                \begin{itemize}
+                    \item \textbf{在就业通道中}：我们提供了在线岗位筛选与浏览（UC-13），支持用户管理个人简历库，并能生成不可变简历快照直接投递；
+                    \item \textbf{在考研通道中}：我们整合了考研择校信息，支持 2--4 所院校的横向多维对比，并提供各科目真题下载；
+                    \item \textbf{在出国通道中}：我们提供了留学资讯与择校指南，支持多格式简历模板下载。
+                \end{itemize}
+            \end{block}
+        \end{column}
+        
+        \begin{column}{0.5\textwidth}
+            \begin{block}{我们实现的公共基础与决策支撑}
+                \begin{itemize}
+                    \item \textbf{在用户鉴权方面}：我们实现了 Mock 验证码登录注册与基于 JWT 的会话状态及封禁拦截（UC-02）；
+                    \item \textbf{在决策支持方面}：我们设计了在线决策测评，能够自动分析为用户生成其专属的方向时间线；
+                    \item \textbf{在互动社区方面}：我们支持经验帖的分类发帖、一级嵌套回复（UC-04）、点赞及收藏（UC-05）。
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{系统技术栈选型与部署架构}
+    为保证系统的高性能、易维护性与高可靠性，我们设计了以下主流的技术栈与多组件容器化部署架构：
+    \begin{itemize}
+        \item \textbf{在前端方面}：我们采用了 \textbf{Vue 3} 渐进式框架，结合 Vue Router 路由守卫进行前端越权控制，Pinia 进行组件全局状态管理，Element Plus 提供精美 UI。
+        \item \textbf{在后端方面}：我们基于 \textbf{Spring Boot 3} 构建，利用 MyBatis-Plus 进行高效持久化开发。
+        \item \textbf{在安全与鉴权方面}：我们引入了 \textbf{Sa-Token} 权限框架，结合 \textbf{JWT} 机制实现了普通同学和管理员双端的接口安全防护与动态封禁拦截。
+        \item \textbf{在存储与检索方面}：我们使用 \textbf{MySQL 8.0} 作为核心数据库，引入 \textbf{MinIO} 对象存储托管所有原始文件与简历 PDF；我们接入 \textbf{Elasticsearch} 搜索引擎以提供跨社区、岗位、资料的统一中文检索。
+        \item \textbf{在代理与转换服务方面}：前端通过 \textbf{Nginx} 反向代理后端接口；我们利用 \textbf{LibreOffice (soffice)} 后台服务将 DOCX 与 PPTX 异步转换为 PDF，实现免下载的内联预览。
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{系统结构与核心服务类设计}
+    我们后端的服务遵循 Controller-Service-Mapper 三层解耦设计，并重点保证接口的鲁棒性：
+    \begin{itemize}
+        \item \textbf{我们的 \texttt{AuthService}}：负责生成图形和调试验证码，处理游客登录与 JWT 会话分发，确保被封禁用户无法请求敏感接口；
+        \item \textbf{我们的 \texttt{ResourceChunkUploadService}}：支持大型资料文件的\textbf{分片上传}，我们设计了切片序号校验与断点续传机制，确保并发合并时的线程安全；
+        \item \textbf{我们的 \texttt{SearchService}}：对接了 ES 全文检索，我们在后台为帖子、岗位和资料设计了统一的多维热度排行和关键字高亮查询；
+        \item \textbf{我们的安全清洗防护层}：我们设计了全局 XSS 过滤器，在 JSON 请求体和表单查询参数层自动过滤掉脚本标签及危险代码协议，防御跨站脚本攻击，保证数据传输安全。
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{数据库设计与业务事务级联}
+    我们在底层设计了关联完备的关系型数据库架构，并利用数据库事务保证数据的一致性：
+    \begin{itemize}
+        \item \textbf{我们设计的学号认证级联提权}：
+            当普通学生提交学号认证时，我们在 \texttt{t\_user\_auth\_apply} 表记录申请；当管理员在后台审批通过后，我们在单一事务内同步更新 \texttt{t\_user} 表的角色为 \texttt{VERIFIED}，并立即触发 Sa-Token 凭证重载实现实时提权。
+        \item \textbf{我们设计的求职投递简历快照隔离}：
+            当学生在岗位详情页执行投递操作（UC-13）时，我们同步在 \texttt{t\_job\_application} 表生成记录。为了防止学生后续修改或删除简历库文件导致历史投递记录失效，我们在投递瞬间级联生成一份不可变的\textbf{简历 PDF 物理文件快照}，实现了投递记录的安全隔离。
+        \item \textbf{我们设计的资料预览缓存机制}：
+            我们建立以文件 Hash 指纹为 Key 的文档预览映射。当驳回的资料被重新提交或状态发生转移时，我们会自动轮换预览产物 Key，防止旧版缓存泄漏。
+    \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------
+\section{自动化测试与质量检验}
+
+\begin{frame}{测试经理的测试策略与计划 (字文韬 汇报部分)}
+    大家好，我是测试经理字文韬。在项目的测试阶段，我们共同制定了严格的测试策略，并结合了 JUnit 单元测试和 Playwright 端到端自动化测试：
+    
+    \begin{block}{我们制定的核心测试策略}
+        \begin{itemize}
+            \item \textbf{在单元测试层}：我们使用 JUnit 与 Mockito 模拟持久层与业务逻辑，重点检测了核心服务接口，要求我们的业务代码行覆盖率必须达到 $\ge 85\%$；
+            \item \textbf{在功能测试层}：我们开展了黑盒测试以确认 18 个需求用例无遗漏，包括 CSV 岗位批量导入整文回滚、用户封禁拦截以及对比院校边界校验；
+            \item \textbf{在端到端回归层}：我们构建了自动执行脚本，在本地 H2 环境及容器环境下对主要业务流进行全覆盖。
+        \end{itemize}
+    \end{block}
+    
+    \begin{block}{我们要求的性能与质量指标}
+        我们规定系统的页面加载与跳转时间必须 $\le 2\text{s}$，API 接口高频请求响应时间 $\le 1\text{s}$，并且在主迭代周期下，我们的自动化回归测试通过率必须达到 \textbf{100\%}。
+    \end{block}
+\end{frame}
+
+\begin{frame}{测试用例自动化覆盖 (字文韬 汇报部分)}
+    在测试执行中，我们通过 Playwright 测试用例套件对核心功能进行了全覆盖，重点完成了以下三个最具代表性的复杂场景的自动化回归：
+    \begin{itemize}
+        \item \textbf{在用户登录与社区互动用例中}：我们验证了从输入手机号、获取模拟验证码、提取调试码登录、到发布经验分享帖以及执行点赞与取消点赞的交互流，确认高频状态更新下的响应完备性；
+        \item \textbf{在跨角色学号认证审批用例中}：我们验证了普通学生端提交认证、管理员端后台审批通过、以及学生端刷新页面后 Sa-Token 自动重载会话实现实时提权的闭环数据一致性；
+        \item \textbf{在求职投递与快照预览用例中}：我们验证了简历文件上传、岗位申请提交、级联快照文件物理生成以及管理员端通过新开标签页免下载实时预览简历快照文件的全链路流转。
+    \end{itemize}
+    \begin{block}{我们的用例覆盖结论}
+        全站 18 个核心需求功能用例在我们的 Playwright 端到端回归测试中取得了 100\% 的通过率。
+    \end{block}
+\end{frame}
+
+\begin{frame}{Playwright 自动化回归套件设计 (字文韬 汇报部分)}
+    在编写我们的自动化测试脚本时，我们采用了一系列关键技术，解决了异步渲染和跨端协作的难点：
+    \begin{itemize}
+        \item \textbf{我们实现的多浏览器会话并发控制}：
+            我们在 \texttt{test\_auth\_flow.py} 脚本中利用 Playwright 的 \texttt{BrowserContext} 隔离技术同时启动两个 Chrome 实例，在一个会话中模拟学生提交，在另一个会话中并发模拟管理员审批，完美再现了双端多角色的分布式业务流。
+        \item \textbf{我们设计的防闪烁动态元素定位}：
+            我们在 Vue 3 组件中埋入了特定的 `data-test` 属性，能够防止由于前端动态加载和网络闪烁引发的定位报错，配合重试机制实现了稳定断言。
+        \item \textbf{我们实现的弹窗捕获验证}：
+            我们在岗位投递测试中利用 `page.expect\_popup()` 接口，成功捕捉并验证了管理员后台预览简历快照时所新开的浏览器标签页，确保了文件流渲染的完备性。
+    \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------
+\section{现场演示}
+
+\begin{frame}{现场演示 (Live Demo)}
+    \begin{center}
+        {\Huge\bfseries 现场演示环节} \\
+        \vspace{8mm}
+        {\large 演示小组成员：梁晨（质量经理）、字文韬（测试经理）}
+    \end{center}
+    \vspace{5mm}
+    \begin{block}{我们将为大家手动演示以下三个核心场景}
+        \begin{enumerate}
+            \item \textbf{场景一：用户注册登录与发帖互动}：我们将手动使用 Mock 验证码登录系统，进入社区发布经验贴并展示点赞与取消点赞的实时交互；
+            \item \textbf{场景二：学号认证与管理员跨端审批}：我们将现场模拟学生发起认证，随后使用管理员账号登录后台工作台进行审核，并展示学生端提权后的专属页面；
+            \item \textbf{场景三：学生投递岗位与简历在线预览}：我们将上传简历进行岗位投递，并展示管理员端后台无需下载、一键预览 PDF 简历快照的体验。
+        \end{enumerate}
+    \end{block}
+\end{frame}
+
+% -------------------------------------------------------------
+\section{质量管理计划与过程审计}
+
+\begin{frame}{质量经理的质量计划目标 (Quality Plan - 梁晨)}
+    大家好，我是质量经理梁晨。在项目启动阶段，我便与测试经理、开发经理共同为我们的小组制定了严格的质量计划，并量化了缺陷密度考核指标：
+    
+    \begin{block}{质量控制的核心目标}
+        我们期望通过在各个阶段严格控制缺陷流入，实现最终交付版本达到工业级的高可用标准。
+    \end{block}
+    
+    \begin{table}
+        \centering
+        \caption{我们制定的质量计划目标与实测数据对照表}
+        \setlength{\tabcolsep}{4pt}
+        \footnotesize
+        \begin{tabular}{lccc}
+            \toprule
+            质量评估阶段 & 计划指标 (缺陷/KLOC) & 实际数据 (缺陷/KLOC) & 审计结论 \\
+            \midrule
+            \textbf{编译阶段缺陷密度} & $< 10.0$ & \textbf{6.4} & \textbf{达标} \\
+            \textbf{单测阶段缺陷密度} & $< 5.0$ & \textbf{3.1} & \textbf{达标} \\
+            \textbf{系统测试缺陷密度} & $< 1.0$ & \textbf{0.4} & \textbf{达标} \\
+            \textbf{接口校验异常拦截} & $100\%$ 覆盖 & \textbf{100\%} & \textbf{达标} \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+\end{frame}
+
+\begin{frame}{软件协同审查与过程审计 (Audit Logs - 梁晨)}
+    为了保证项目的高质量，我们非常重视开发过程的审计与审查。在整个 12 周的开发周期中，我们共开展了 3 次大型协同审查：
+    \begin{itemize}
+        \item \textbf{在我们的需求审查阶段}：
+            我们依据《需求审查检查提纲.docx》对 18 个需求进行了逐条对照。我们修改了第三方登录和外部数据交互的描述，明确了系统“内容自含、独立运行”的约束，规避了外部接口变更可能带来的不稳定风险。
+        \item \textbf{在我们的设计审查阶段}：
+            我们重点审计了 \texttt{ResourceChunkUploadService} 的切片合并逻辑与并发安全，确保了在多线程下切片写入的原子性，避免了文件损坏。
+        \item \textbf{在我们的代码与数据库审计阶段}：
+            我们分析了 SQL 语句的索引覆盖情况，针对慢查询进行了联合索引优化，并阻断了未加密密码直接入库的安全隐患。
+    \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------
+\section{项目质量审计最终结论}
+
+\begin{frame}{项目质量审计最终结论 (Quality Verdict - 梁晨)}
+    经过我们 12 周的迭代开发，伴随着敏捷冲刺与严格的过程审计，第三小组的 \textbf{One-Stop Future} 平台展现出了极高的工程质量：
+    
+    \begin{block}{我们的质量管理审计结论}
+        我们项目的实际产出完全对标《软件需求说明书》与《详细设计说明书》，过程开发控制符合 TSP 协同设计规范，所有功能及性能表现均符合或优于基线指标。
+    \end{block}
+
+    作为项目的质量经理，我在此给出审计意见：
+    \begin{itemize}
+        \item \textbf{关于功能覆盖率}：全站 18 个核心功能用例全部实现并完成测试，我们的功能覆盖率为 \textbf{100\%}；
+        \item \textbf{关于测试自动化}：我们基于 Playwright 实现了主路径自动化回归测试，且测试结果全部为 \textbf{PASS}；
+        \item \textbf{关于过程完备性}：从需求文档到设计图、再到最终代码，我们的每一项变更均有审计日志，版本可控性极佳，符合交付质量标准。
+    \end{itemize}
 \end{frame}
 
 \begin{frame}
     \begin{center}
-        {\Huge\calligra Thanks!}
+        {\Huge\calligra 谢谢聆听!} \\
+        \vspace{5mm}
+        {\Large 敬请各位老师和同学批评指正！}
     \end{center}
 \end{frame}
 

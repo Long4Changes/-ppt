@@ -1,0 +1,22 @@
+\frametitle{自动化演示三：求职投递与申请流转全链路}
+本演示模拟了完整的“文件上传 -> 岗位匹配 -> 关联投递 -> 后台查收与 PDF 在线预览”的完整全链路：
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{学生求职投递端（角色 A）}
+                1. 登录后进入个人中心简历库；\\
+                2. 上传 PDF 格式简历文件（\texttt{中文简历模板.pdf}）；\\
+                3. 返回大厅，进入就业方向板块；\\
+                4. 选择岗位“Java Backend Intern”；\\
+                5. 关联刚上传的简历文件，提交投递。
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{管理员接收预览端（角色 B）}
+                1. 登录管理员端，进入“申请管理”工作台；\\
+                2. 检索到学生最新提交的求职申请记录；\\
+                3. 点击“预览”按钮；\\
+                4. 系统成功弹出新标签页，实现\textbf{简历 PDF 文件的在线免下载实时预览}。
+            \end{block}
+        \end{column}
+    \end{columns}
+    自动化验证结果：\textbf{通过 (PASS)}。该链路涵盖了文件二进制读写、多表级联事务等复杂操作，性能指标表现优异。

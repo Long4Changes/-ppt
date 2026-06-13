@@ -1,0 +1,6 @@
+\beamer@sectionintoc {1}{项目背景与协同定位}{3}{0}{1}
+\beamer@sectionintoc {2}{系统需求与系统设计}{5}{0}{2}
+\beamer@sectionintoc {3}{自动化测试与质量检验}{9}{0}{3}
+\beamer@sectionintoc {4}{现场演示}{12}{0}{4}
+\beamer@sectionintoc {5}{质量管理计划与过程审计}{13}{0}{5}
+\beamer@sectionintoc {6}{项目质量审计最终结论}{15}{0}{6}
